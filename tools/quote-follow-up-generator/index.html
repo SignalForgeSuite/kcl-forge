@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quote Follow-Up Sequence Generator — Kreative Consulting Lab</title>
+<style>
+  body { font-family: Georgia, serif; background:#11151c; color:#e8e4da; margin:0; padding:24px; }
+  .wrap { max-width:640px; margin:0 auto; }
+  h1 { font-size:26px; margin-bottom:4px; }
+  .sub { color:#9fb4c8; margin-top:0; }
+  label { display:block; margin:16px 0 6px; font-weight:bold; }
+  input, select { width:100%; padding:10px; font-size:16px; border-radius:6px; border:1px solid #3a4656; background:#1b2230; color:#e8e4da; box-sizing:border-box; }
+  .msg { background:#1b2230; border:1px solid #3a4656; border-radius:8px; padding:14px; margin-top:14px; line-height:1.5; }
+  .msg h2 { font-size:15px; margin:0 0 8px; color:#ffb454; }
+  .msg p { margin:0; white-space:pre-wrap; }
+  button { margin-top:10px; padding:7px 14px; font-size:14px; border-radius:6px; border:1px solid #3a4656; background:#26314a; color:#e8e4da; cursor:pointer; }
+  footer { margin-top:28px; color:#9fb4c8; font-size:13px; text-align:center; }
+  a { color:#ffb454; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Quote Follow-Up Sequence Generator</h1>
+  <p class="sub">A polite three-message follow-up for a quote that went quiet — day 1, day 3, day 7. No pressure, no fake scarcity, just a clear next step each time.</p>
+
+  <label for="biz">Your business name</label>
+  <input type="text" id="biz" value="Johnson Plumbing">
+
+  <label for="cust">Customer's first name</label>
+  <input type="text" id="cust" value="Sam">
+
+  <label for="trade">Trade</label>
+  <select id="trade">
+    <option value="plumber">Plumber</option>
+    <option value="roofer">Roofer</option>
+    <option value="hvac">HVAC</option>
+    <option value="landscaper">Landscaper</option>
+    <option value="electrician">Electrician</option>
+    <option value="cleaner">Cleaner</option>
+  </select>
+
+  <label for="job">Job type</label>
+  <input type="text" id="job" value="water heater replacement">
+
+  <label for="amount">Quote amount ($)</label>
+  <input type="number" id="amount" value="1850" min="0" step="1">
+
+  <label for="days">Days since you sent the quote</label>
+  <input type="number" id="days" value="2" min="0" step="1">
+
+  <div id="out"></div>
+
+  <footer>A free tool from <a href="https://kreativeconsultinglab.com">Kreative Consulting Lab</a> — Make it simple. Make it repeatable. Make it real.</footer>
+</div>
+<script>
+var TRADE_QUESTION = {
+  plumber: "whether repair or replacement makes more sense",
+  roofer: "materials or timing",
+  hvac: "whether repair or replacement makes more sense",
+  landscaper: "scope or seasonal timing",
+  electrician: "any safety or code questions",
+  cleaner: "frequency or scope"
+};
+
+function money(n){
+  n = Number(n);
+  if (!isFinite(n) || n <= 0) return null;
+  return "$" + n.toLocaleString("en-US", { maximumFractionDigits: 0 });
+}
+
+function sequence(biz, cust, trade, job, amount, days){
+  var amt = money(amount);
+  var quoteRef = amt ? "the " + amt + " quote" : "the quote";
+  var timing = "";
+  days = Number(days);
+  if (isFinite(days) && days >= 7) timing = " I know it's been a little while since I sent it over.";
+  else if (isFinite(days) && days >= 3) timing = " Just circling back on it.";
+
+  return [
+    { label: "Day 1 — friendly check-in",
+      text: "Hi " + cust + ", this is " + biz + ". Just making sure " + quoteRef + " for the " + job + " reached you." + timing + " Happy to walk through any part of it — including " + TRADE_QUESTION[trade] + " — or adjust the scope if you'd like a different option. What questions can I answer?" },
+    { label: "Day 3 — helpful nudge",
+      text: "Hi " + cust + ", " + biz + " again. No rush on the " + job + " — I just didn't want " + quoteRef + " to get buried. If the timing or the price is the sticking point, tell me and we'll look at options together. A simple yes, no, or not-yet helps me plan either way." },
+    { label: "Day 7 — polite close",
+      text: "Hi " + cust + ", last note from me on the quote for the " + job + ". If you'd like to move forward, reply here and I'll get you scheduled. If you've gone another direction or the timing isn't right, no hard feelings at all — just let me know, and we're here whenever you need us. Thanks for considering " + biz + "." }
+  ];
+}
+
+function render(){
+  var biz = document.getElementById('biz').value.trim() || "our business";
+  var cust = document.getElementById('cust').value.trim() || "there";
+  var trade = document.getElementById('trade').value;
+  var job = document.getElementById('job').value.trim() || "job";
+  var amount = document.getElementById('amount').value;
+  var days = document.getElementById('days').value;
+  var out = document.getElementById('out'); out.innerHTML = "";
+  sequence(biz, cust, trade, job, amount, days).forEach(function(m){
+    var d = document.createElement('div'); d.className = 'msg';
+    var h = document.createElement('h2'); h.textContent = m.label; d.appendChild(h);
+    var p = document.createElement('p'); p.textContent = m.text; d.appendChild(p);
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Copy message';
+    b.addEventListener('click', function(){
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(m.text).then(function(){ b.textContent = 'Copied ✓'; });
+      }
+    });
+    d.appendChild(b);
+    out.appendChild(d);
+  });
+}
+['biz','cust','trade','job','amount','days'].forEach(function(id){
+  document.getElementById(id).addEventListener('input', render);
+  document.getElementById(id).addEventListener('change', render);
+});
+render();
+</script>
+</body>
+</html>

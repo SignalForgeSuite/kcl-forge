@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Review Request Message Writer — Kreative Consulting Lab</title>
+<style>
+  body { font-family: Georgia, serif; background:#11151c; color:#e8e4da; margin:0; padding:24px; }
+  .wrap { max-width:640px; margin:0 auto; }
+  h1 { font-size:26px; margin-bottom:4px; }
+  .sub { color:#9fb4c8; margin-top:0; }
+  label { display:block; margin:16px 0 6px; font-weight:bold; }
+  input, select { width:100%; padding:10px; font-size:16px; border-radius:6px; border:1px solid #3a4656; background:#1b2230; color:#e8e4da; box-sizing:border-box; }
+  .msg { background:#1b2230; border:1px solid #3a4656; border-radius:8px; padding:14px; margin-top:14px; line-height:1.5; white-space:pre-wrap; }
+  footer { margin-top:28px; color:#9fb4c8; font-size:13px; text-align:center; }
+  a { color:#ffb454; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Review Request Message Writer</h1>
+  <p class="sub">Fill in the blanks, get three ready-to-text messages asking a happy customer for a Google review.</p>
+
+  <label for="biz">Your business name</label>
+  <input type="text" id="biz" value="Johnson Plumbing">
+
+  <label for="cust">Customer's first name</label>
+  <input type="text" id="cust" value="Sam">
+
+  <label for="trade">Trade</label>
+  <select id="trade">
+    <option value="plumber">Plumber</option>
+    <option value="roofer">Roofer</option>
+    <option value="hvac">HVAC</option>
+    <option value="landscaper">Landscaper</option>
+    <option value="electrician">Electrician</option>
+    <option value="cleaner">Cleaner</option>
+  </select>
+
+  <label for="tone">Tone</label>
+  <select id="tone">
+    <option value="friendly">Friendly</option>
+    <option value="short">Short &amp; sweet</option>
+    <option value="funny">Funny-light</option>
+  </select>
+
+  <div id="out"></div>
+
+  <footer>A free tool from <a href="https://kreativeconsultinglab.com">Kreative Consulting Lab</a> — Make it simple. Make it repeatable. Make it real.</footer>
+</div>
+<script>
+var JOBS = { plumber:"the work", roofer:"the roof work", hvac:"the repair", landscaper:"the yard work", electrician:"the electrical work", cleaner:"the cleaning" };
+var BANK = {
+  friendly: [
+    "Hi {cust}, thanks for choosing {biz} for {job}! If we earned it, a quick Google review would mean the world to our small team — it takes about a minute and helps neighbors find us. Thank you!",
+    "Hey {cust}, this is {biz}. We hope {job} turned out great. Would you mind sharing your experience in a Google review? It really does help a local business like ours keep the phones ringing.",
+    "{cust}, thank you for trusting {biz} with {job}. If you have a moment, we'd be grateful for a Google review — and if anything wasn't right, reply here first and we'll make it right."
+  ],
+  short: [
+    "Hi {cust}, {biz} here — thanks for having us out! Mind leaving us a quick Google review? It helps a ton. Thank you!",
+    "{cust}, thanks from all of us at {biz}. One-minute favor: a Google review of {job} helps other folks find us. Appreciate you!",
+    "Thanks again, {cust}! — {biz}. Happy with {job}? A short Google review would mean a lot."
+  ],
+  funny: [
+    "Hi {cust}, {biz} here. The crew is doing a happy dance over how {job} turned out. Feed the dance: a Google review keeps us in rhythm (and off your porch). Thanks!",
+    "{cust}, our trucks run on diesel and five-star reviews. {biz} would love a Google review if {job} earned one — no dance video required, sadly.",
+    "Breaking news, {cust}: local crew from {biz} seeks one (1) Google review after {job}. Sources say it takes a minute and makes their whole week."
+  ]
+};
+function fill(t, biz, cust, job){ return t.split("{biz}").join(biz).split("{cust}").join(cust).split("{job}").join(job); }
+function render(){
+  var biz = document.getElementById('biz').value || "our business";
+  var cust = document.getElementById('cust').value || "there";
+  var job = JOBS[document.getElementById('trade').value];
+  var tone = document.getElementById('tone').value;
+  var out = document.getElementById('out'); out.innerHTML = "";
+  BANK[tone].forEach(function(t){
+    var d = document.createElement('div'); d.className = 'msg'; d.textContent = fill(t, biz, cust, job); out.appendChild(d);
+  });
+}
+['biz','cust','trade','tone'].forEach(function(id){ document.getElementById(id).addEventListener('input', render); document.getElementById(id).addEventListener('change', render); });
+render();
+</script>
+</body>
+</html>

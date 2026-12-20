@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Missed-Call Cost Calculator — Kreative Consulting Lab</title>
+<style>
+  body { font-family: Georgia, serif; background:#11151c; color:#e8e4da; margin:0; padding:24px; }
+  .wrap { max-width:640px; margin:0 auto; }
+  h1 { font-size:26px; margin-bottom:4px; }
+  .sub { color:#9fb4c8; margin-top:0; }
+  label { display:block; margin:18px 0 6px; font-weight:bold; }
+  input { width:100%; padding:10px; font-size:17px; border-radius:6px; border:1px solid #3a4656; background:#1b2230; color:#e8e4da; box-sizing:border-box; }
+  .result { background:#1b2230; border:1px solid #3a4656; border-radius:8px; padding:18px; margin-top:24px; }
+  .big { font-size:32px; color:#ffb454; }
+  .math { color:#9fb4c8; font-size:14px; line-height:1.5; }
+  footer { margin-top:28px; color:#9fb4c8; font-size:13px; text-align:center; }
+  a { color:#ffb454; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>What are missed calls costing you?</h1>
+  <p class="sub">Most callers who hit voicemail don't leave a message — they call the next business on the list. Run your numbers:</p>
+
+  <label for="missed">Missed calls per week</label>
+  <input type="number" id="missed" min="0" value="10">
+
+  <label for="value">Average job value ($)</label>
+  <input type="number" id="value" min="0" value="350">
+
+  <label for="rate">Of the people you DO talk to, what % become paying jobs?</label>
+  <input type="number" id="rate" min="0" max="100" value="40">
+
+  <div class="result">
+    <div>Estimated revenue walking away:</div>
+    <div class="big" id="monthly">$0 / month</div>
+    <div class="big" id="yearly" style="font-size:22px;">$0 / year</div>
+    <p class="math" id="math"></p>
+  </div>
+
+  <footer>A free tool from <a href="https://kreativeconsultinglab.com">Kreative Consulting Lab</a> — Make it simple. Make it repeatable. Make it real.</footer>
+</div>
+<script>
+function money(n){ return "$" + Math.round(n).toLocaleString("en-US"); }
+function calc(){
+  var missed = parseFloat(document.getElementById('missed').value) || 0;
+  var value  = parseFloat(document.getElementById('value').value) || 0;
+  var rate   = (parseFloat(document.getElementById('rate').value) || 0) / 100;
+  var weekly  = missed * value * rate;
+  var monthly = weekly * 52 / 12;
+  var yearly  = weekly * 52;
+  document.getElementById('monthly').textContent = money(monthly) + " / month";
+  document.getElementById('yearly').textContent  = money(yearly) + " / year";
+  document.getElementById('math').textContent =
+    "The math: " + missed + " missed calls a week × " + money(value) + " a job × " +
+    Math.round(rate*100) + "% closing = " + money(weekly) + " a week walking out the door. " +
+    "Even if only half of those callers would have booked, cut the numbers in half — still real money.";
+}
+['missed','value','rate'].forEach(function(id){ document.getElementById(id).addEventListener('input', calc); });
+calc();
+</script>
+</body>
+</html>
